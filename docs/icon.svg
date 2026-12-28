@@ -1,0 +1,6 @@
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+  <title>NovelAI Tags 选择器</title>
+  <rect width="48" height="48" rx="10" fill="#e4f4ec"/>
+  <path d="M8 40C8 18 24 6 40 8C40 24 26 40 8 40Z" fill="#34846c"/>
+  <path d="M8 40L40 8" stroke="#185643" stroke-width="3" stroke-linecap="round"/>
+</svg>

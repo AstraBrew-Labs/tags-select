@@ -1,0 +1,28 @@
+{
+  "$schema": "https://context7.com/schema/docs7.json",
+  "name": "NovelAI Tags 选择器",
+  "description": "查找中英文标签、组合提示词，并通过 HTTP API 或 MCP 接入标签库。",
+  "favicon": "/icon.svg",
+  "colors": {
+    "primary": "#34846C",
+    "light": "#70CEAE",
+    "dark": "#185643"
+  },
+  "navbar": {
+    "links": [
+      { "type": "github", "href": "https://github.com/AstraBrew-Labs/tags-select" }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "打开选择器",
+      "href": "https://tags-select.astrabrew.cn/"
+    }
+  },
+  "navigation": {
+    "groups": [
+      { "group": "使用指南", "pages": ["index", "prompts"] },
+      { "group": "开发者接入", "pages": ["api/search", "api/mcp"] },
+      { "group": "自托管", "pages": ["deployment"] }
+    ]
+  }
+}

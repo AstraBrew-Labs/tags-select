@@ -2,6 +2,14 @@
 
 帮助你快速找到需要的 NovelAI Tags。Next.js 单页界面，通过**只读 API** 从 PostgreSQL 加载标签，不再把静态 i18n 词库打包进前端。
 
+[打开选择器](https://tags-select.astrabrew.cn/) · [快速上手](docs/index.mdx) · [查词与调权](docs/prompts.mdx) · [标签搜索 API](docs/api/search.mdx) · [MCP 接入](docs/api/mcp.mdx) · [本地部署](docs/deployment.mdx)
+
+## Docs7 文档
+
+中文文档位于 [docs/](docs/)。新增 MDX 页面时，请在 [docs.json](docs/docs.json) 的 `navigation.groups` 中登记相对于 `docs/` 的路径，省略 `.mdx` 后缀。
+
+首次发布时，在 [Docs7 控制台](https://context7.com/docs7/dashboard) 选择 **Add new repository → Form**，选择 `AstraBrew-Labs/tags-select`，生产分支填 `main`，文档目录填 `docs`。关联完成后，推送到 `main` 会触发文档构建。
+
 ## 技术栈
 
 - Next.js 16.4 App Router + React 19 + TypeScript

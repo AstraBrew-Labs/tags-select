@@ -1,0 +1,58 @@
+---
+title: 本地部署与数据更新
+description: 使用 Bun 和 PostgreSQL 启动选择器，验证数据库读取并更新本地搜索索引。
+---
+
+## 准备环境
+
+准备 Node.js、Bun（仓库指定 1.3.14）和一个可运行迁移的 PostgreSQL 数据库。以下命令在项目根目录执行。
+
+```bash
+git clone https://github.com/AstraBrew-Labs/tags-select.git
+cd tags-select
+cp -n .env.example .env
+```
+
+编辑 `.env` 中的 `DATABASE_URL`，填入数据库提供的连接字符串。项目使用独立的 `novelai_tags` schema。请将数据库连接和 API 密钥留在服务端，避免使用 `NEXT_PUBLIC_` 前缀或将 `.env` 提交到仓库。
+
+## 初始化与启动
+
+```bash
+bun install
+bun run db:import:check
+bun run db:setup
+bun run dev
+```
+
+`db:import:check` 只校验源文件和画师图片。确认数据库目标后再运行 `db:setup`，它会应用迁移并写入普通标签数据。打开 [本地选择器](http://localhost:3000/)，搜索「星空」检查是否能选词。
+
+若要核对数据来源，在另一个终端查看响应头。
+
+```bash
+curl -fsSI http://localhost:3000/api/catalog
+```
+
+`X-Catalog-Source: database` 表示返回数据库快照。`local` 表示服务正在使用随应用构建的快照。稍后重试仍为 `local` 时，检查数据库连接、迁移和导入日志。
+
+## 更新数据
+
+网页目录和 AI 本地搜索从不同位置读取数据。更新 `data/loadTags.js` 后，需要同时更新数据库快照和应用构建产物。
+
+| 数据 | 校验命令 | 写入数据库 |
+| --- | --- | --- |
+| 普通标签 | `bun run db:import:check` | `bun run db:seed` |
+| 所长的个人法典 | `bun run db:codex:check` | `bun run db:codex:import` |
+| 成人法典（18+） | `bun run db:adult-codex:check` | `bun run db:adult-codex:import` |
+
+两套法典可按需独立导入。仅修改数据库标签表不会刷新目录 API 的压缩快照。普通标签导入会更新同一来源的记录，已从源文件移除的旧记录不会自动删除。
+
+## 生产构建
+
+```bash
+bun run build
+bun run start
+```
+
+开发启动和生产构建都会运行 `bun run data:build`，从仓库的 `data/` 生成 `public/data/` 下的 JSON 和 gzip 文件。AI 本地搜索读取 `public/data/catalog.json.gz`，并在进程内缓存索引。更新词库后请重新构建并重启服务。
+
+如果网页能查到新词而 AI 仍返回旧结果，请用 [本地查询参数](/api/search) 排除远程结果，再核对部署包中的快照是否已更新。

@@ -1,0 +1,37 @@
+---
+title: 快速上手
+description: 从中文关键词开始，组合并复制你的第一组英文提示词。
+---
+
+[NovelAI Tags 选择器](https://tags-select.astrabrew.cn/) 可以按中文、英文或别名查找标签，也可以拆解已有的提示词。它是社区维护的工具，无需连接 NovelAI 账号。生成图片需要在你使用的绘图工具中完成。
+
+## 组合一幅星空下的樱花
+
+1. 打开选择器，进入 **发现标签 → 提示词生成**，保持选中 **全部标签**。
+2. 搜索「星空」，点选英文为 `starry sky` 的卡片。把搜索框里的文字换成「樱花」，再点选 `cherry blossoms`。
+3. 在上方编辑区找到星空词条，点一次右侧的 **+**。使用默认的大括号格式时，预览会显示下面的内容。
+
+```text
+{starry_sky}, cherry_blossoms
+```
+
+点击 **复制提示词**，就可以粘贴到绘图工具里。预览和复制时，选择器会把英文标签内的空格换成下划线。再次点击卡片可以取消选择。
+
+## 已经有一串提示词？
+
+切到 **提示词查找**，粘贴上面的例子，点击 **查找提示词**。你可以核对每个标签的中文含义和分类，再将需要的词条加入生成器。切换页签会保留已选标签。
+
+<Columns cols={2}>
+  <Card title="查词与调权" icon="sliders" href="/prompts">
+    比较三种权重格式，处理重复或未匹配的标签。
+  </Card>
+  <Card title="标签搜索 API" icon="code" href="/api/search">
+    用一次请求查到星空的英文标签和所属分类。
+  </Card>
+  <Card title="接入 AI 客户端" icon="plug" href="/api/mcp">
+    配置 MCP，或导入 OpenAPI 描述文件。
+  </Card>
+  <Card title="本地部署" icon="server" href="/deployment">
+    启动应用，导入标签库并更新数据快照。
+  </Card>
+</Columns>

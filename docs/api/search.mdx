@@ -1,0 +1,62 @@
+---
+title: 标签搜索 API
+description: 通过只读 HTTP 接口查找标签、判断匹配质量并处理上游服务不可用的情况。
+---
+
+`GET /api/ai/tags` 返回 JSON，无需登录或提供 API Key。只想核对一个英文标签时，可以限定本地词库，同时关闭推荐和例图。
+
+```bash
+curl -fsS 'https://tags-select.astrabrew.cn/api/ai/tags?query=starry_sky&source=local&recommend=0&images=0&limit=1'
+```
+
+下面摘录了响应中用于核对译名的字段。这里的 `match` 为 `exact`，表示词库中有完全匹配的记录。
+
+```json
+{
+  "total": 1,
+  "has_more": false,
+  "unavailable": [],
+  "results": [
+    {
+      "tag": "starry_sky",
+      "zh": "星空",
+      "category_name": "构图&天气",
+      "group": "天空",
+      "source": "local",
+      "match": "exact"
+    }
+  ]
+}
+```
+
+## 查询参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `query` | 必填 | 1–300 个字符。支持中文、英文标签或别名。 |
+| `source` | `all` | `local` 查本地，`danbooru` 查远程，`all` 合并两个来源。 |
+| `direction` | `auto` | `tag-to-zh` 或 `zh-to-tag` 可限定本地匹配方向。 |
+| `limit` | `20` | 每个来源各取 1–50 条。合并后可能超过这个数。 |
+| `offset` | `0` | 本地偏移量，范围 0–10000。仅查远程时必须为 0。 |
+| `recommend` | `1` | 传 `0` 关闭远程推荐。仅查本地时也默认开启推荐。 |
+| `images` | `8` | 为前 0–50 条结果请求例图。传 `0` 关闭。 |
+| `show_nsfw` | `0` | 仅在成年用户明确要求时，对当次请求传 `1`。 |
+
+## 使用结果
+
+- **查译名**时优先查看 `exact` 和 `alias`。前缀匹配、包含匹配和远程语义匹配分别标为 `prefix`、`contains`、`semantic`。语义相关词可能与原词含义不同。
+- **判断来源**时查看每条的 `source`。两个来源命中同一标签时，`local+danbooru` 表示合并结果，`filled_fields` 列出远程补充的字段。合并行已计入 `counts.local`。
+- **翻页**时检查 `has_more`，它只反映本地结果。下一页把 `offset` 增加 `limit`。若只需要接下来的本地结果，可指定 `source=local`。
+- **显示例图**前先检查 `images` 是否为 `null`。有图时可读取 `preview`、`sample` 和 `original`。按每条记录的 `adult` 字段区分内容分级。
+
+## 请求失败时
+
+| 返回情况 | 处理方式 |
+| --- | --- |
+| 200 且 `results` 为空 | 检查 `unavailable`，再尝试更短的关键词或其他别名。 |
+| 200 且 `unavailable` 非空 | 保留成功的结果。数组中的 `danbooru` 或 `recommendations` 表示对应部分不可用。 |
+| 400 | 检查重复参数、未知参数、关键词长度和数值范围。HTTP 开关使用 `0` 或 `1`。 |
+| 429 | 按 `Retry-After` 响应头指定的秒数等待后重试。 |
+| 503 | 稍后重试。若仅远程服务不可用，可使用本页开头的本地查询。 |
+
+完整字段见 [OpenAPI 描述文件](https://tags-select.astrabrew.cn/api/ai/openapi.json)。要让 AI 客户端直接调用这些接口，请参阅 [MCP 与提示词规范](/api/mcp)。

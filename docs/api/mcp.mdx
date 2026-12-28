@@ -1,0 +1,57 @@
+---
+title: MCP 与提示词规范
+description: 连接只读 MCP 服务，验证工具调用，并按目标模型获取提示词格式。
+---
+
+## 连接客户端
+
+在支持 Streamable HTTP 的 MCP 客户端中添加远程服务，地址为 `https://tags-select.astrabrew.cn/api/ai/mcp`。如果客户端使用 `mcpServers` 配置，可以将下面的条目合并到现有配置中。
+
+```json
+{
+  "mcpServers": {
+    "novelai-tags": {
+      "url": "https://tags-select.astrabrew.cn/api/ai/mcp"
+    }
+  }
+}
+```
+
+自托管时，打开自己站点右上角的 **AI 搜索**，下载 MCP 配置。也可以直接访问该站点的 `/api/ai/mcp-config`，获取与当前域名和端口对应的地址。
+
+## 验证连接
+
+让客户端调用 `search_tags`，传入以下参数，检查第一条结果是否包含 `starry_sky` 和「星空」。
+
+```json
+{
+  "query": "星空",
+  "direction": "zh-to-tag",
+  "limit": 1,
+  "images": 0
+}
+```
+
+| 目的 | 工具 | 使用要点 |
+| --- | --- | --- |
+| 核对中英文含义 | `search_tags` | 固定查本地词库并关闭推荐。设 `images: 0` 可跳过例图请求。 |
+| 同时获取词库和语义结果 | `search_all_tags` | 合并去重，可用 `recommend: false` 关闭推荐。 |
+| 按描述找相关标签 | `search_danbooru_tags` | 只查远程，不支持 `offset` 分页。 |
+
+三个工具均只读。MCP 的开关使用布尔值，`show_nsfw` 默认为 `false`。匹配质量、来源和降级字段与 [标签搜索 API](/api/search) 一致。
+
+## 获取提示词格式
+
+先访问 [格式索引](https://tags-select.astrabrew.cn/api/ai/formats) 查看可用规范，或直接调用对应的 MCP 工具。下表中的 HTTP 路径均相对于选择器站点。
+
+| 格式 | MCP 工具 | HTTP GET 路径 |
+| --- | --- | --- |
+| Anima Hybrid | `get_anima_format` | `/api/ai/formats?format=anima` |
+| NewBie XML | `get_newbie_format` | `/api/ai/formats?format=newbie` |
+| Qwen-Image-2.1 | `get_qwen_image_format` | `/api/ai/formats?format=qwen_image&mode=T2I` |
+
+Qwen 必须传入 `mode`，文生图用 `T2I`，图生图用 `I2I`。其余两种格式省略此参数。指定格式后，接口返回规范原文。
+
+## 其他接入方式
+
+支持导入 OpenAPI 的客户端可使用 [OpenAPI JSON](https://tags-select.astrabrew.cn/api/ai/openapi.json)。支持技能文件的客户端可下载 [SKILL.md](https://tags-select.astrabrew.cn/skills/novelai-tags-search/SKILL.md)。如需查看参数示例和错误处理说明，可阅读 [llm.md](https://tags-select.astrabrew.cn/llm.md)。
